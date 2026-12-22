@@ -10,7 +10,8 @@ import {
   APPROVED_NEXT_STEPS, REJECTED_ADVICE, computeMetrics, formatPercent, riskIndicators, strengths,
 } from '../lib/insights'
 import { buttonStyles, liftable, nudge } from './styles'
-import { Card } from './ui'
+import { useDelayedFlag } from '../lib/useDelayedFlag'
+import { Card, WakeNotice } from './ui'
 
 export type Phase =
   | { kind: 'idle' }
@@ -67,6 +68,7 @@ const STEPS = [
 
 function Analyzing({ modelVersion }: { modelVersion: string | null }) {
   const [step, setStep] = useState(0)
+  const slow = useDelayedFlag(true)
   useEffect(() => {
     const id = window.setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 420)
     return () => window.clearInterval(id)
@@ -110,6 +112,7 @@ function Analyzing({ modelVersion }: { modelVersion: string | null }) {
       <div className="mx-auto mt-6 h-1 max-w-xs overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
         <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-green-400 transition-all duration-500" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
       </div>
+      {slow && <WakeNotice className="mx-auto mt-6 max-w-xs" />}
     </div>
   )
 }

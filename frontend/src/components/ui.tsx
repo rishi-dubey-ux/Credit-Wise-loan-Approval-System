@@ -1,3 +1,4 @@
+import { LoaderCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn'
 import { liftable } from './styles'
@@ -37,6 +38,30 @@ export function IconTile({ children, className }: { children: ReactNode; classNa
     >
       {children}
     </span>
+  )
+}
+
+/** Shown when a backend request is slow, typically a sleeping server cold-starting. */
+export function WakeNotice({ className }: { className?: string }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(
+        'flex items-start gap-3 rounded-xl border px-4 py-3 text-left text-sm motion-safe:animate-rise',
+        'border-emerald-200 bg-emerald-50/80 text-emerald-900',
+        'dark:border-emerald-400/25 dark:bg-emerald-400/[0.07] dark:text-emerald-100 dark:shadow-[0_0_24px_-8px_rgb(16_185_129/0.5)]',
+        className,
+      )}
+    >
+      <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin text-emerald-600 dark:text-emerald-300" />
+      <span>
+        <span className="block font-semibold">Waking up the server…</span>
+        <span className="block text-xs text-emerald-800/80 dark:text-emerald-200/70">
+          The API sleeps when it hasn't been used for a while, so this first request can take up to a minute.
+        </span>
+      </span>
+    </div>
   )
 }
 

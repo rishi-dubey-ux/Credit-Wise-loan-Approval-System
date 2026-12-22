@@ -4,7 +4,8 @@ import { API_BASE_URL } from '../lib/api'
 import { cn } from '../lib/cn'
 import type { SectionDef } from '../lib/form'
 import { buttonStyles, nudge } from './styles'
-import { Card, IconTile, Skeleton } from './ui'
+import { useDelayedFlag } from '../lib/useDelayedFlag'
+import { Card, IconTile, Skeleton, WakeNotice } from './ui'
 
 export function Hero() {
   return (
@@ -105,8 +106,10 @@ export function FormSection({ section, index, children, errorCount }: { section:
 }
 
 export function LoadingState() {
+  const slow = useDelayedFlag(true)
   return (
     <div aria-busy="true" aria-label="Loading application form">
+      {slow && <WakeNotice className="mb-6" />}
       <Card className="mb-6 flex items-center gap-3 p-4">
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-10 w-44" />
@@ -147,6 +150,7 @@ export function LoadingState() {
 
 export function OfflineState({ message, onRetry }: { message: string; onRetry: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
+  const slowRetry = useDelayedFlag(busy)
   const retry = async () => {
     setBusy(true)
     try {
@@ -173,6 +177,7 @@ export function OfflineState({ message, onRetry }: { message: string; onRetry: (
         {busy ? <LoaderCircle className="size-4 animate-spin" /> : <RefreshCw className={cn('size-4', nudge.spin)} />}
         {busy ? 'Retrying…' : 'Retry connection'}
       </button>
+      {slowRetry && <WakeNotice className="mt-5" />}
     </Card>
   )
 }

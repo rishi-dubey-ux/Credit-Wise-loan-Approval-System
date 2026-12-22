@@ -1,6 +1,7 @@
 import { Moon, ShieldCheck, Sun } from 'lucide-react'
 import { cn } from '../lib/cn'
 import type { Theme } from '../lib/theme'
+import { useDelayedFlag } from '../lib/useDelayedFlag'
 
 export type HealthState =
   | { status: 'checking' }
@@ -37,6 +38,7 @@ const PILL: Record<HealthState['status'], { label: string; dot: string; pill: st
 
 function StatusPill({ health }: { health: HealthState }) {
   const s = PILL[health.status]
+  const slow = useDelayedFlag(health.status === 'checking')
   const title = health.status === 'online' && health.modelVersion ? `Model ${health.modelVersion}` : undefined
   return (
     <span
@@ -55,7 +57,7 @@ function StatusPill({ health }: { health: HealthState }) {
         )}
         <span className={cn('relative inline-flex size-2 rounded-full', s.dot)} />
       </span>
-      {s.label}
+      {slow ? 'Waking server…' : s.label}
     </span>
   )
 }
