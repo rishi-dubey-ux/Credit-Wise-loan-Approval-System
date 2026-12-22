@@ -29,7 +29,7 @@ that origin to the backend's `CREDITWISE_CORS_ORIGINS`.
 ## Deployment (Vercel)
 
 The backend runs on Render at https://credit-wise-loan-approval-system-w8gq.onrender.com
-(health: [`/api/v1/health`](https://credit-wise-loan-approval-system-w8gq.onrender.com/api/v1/health)). Full details,
+(health: [`/api/v1/health`](https://credit-wise-loan-approval-system-w8gq.onrender.com/api/v1/health)). The frontend is live at https://credit-wise-loan-approval-system-pj.vercel.app. Full details,
 including the Render side, are in the [root README](../readme.md#deployment).
 
 | Vercel setting | Value |
@@ -46,7 +46,7 @@ These settings are pinned in `vercel.json`, along with an SPA fallback to `index
 - `VITE_API_BASE_URL` is baked in at build time and is public (it ends up in the JavaScript bundle). Redeploy after
   changing it. Never put secrets in `VITE_*` variables.
 - The backend only accepts browser requests from origins listed in its `CREDITWISE_CORS_ORIGINS` (Render dashboard).
-  Set it to your exact Vercel URL, e.g. `https://<your-project>.vercel.app`.
+  It must contain the exact Vercel origin, currently `https://credit-wise-loan-approval-system-pj.vercel.app`.
 - `npm ci` needs `package-lock.json` in sync with `package.json`: after changing dependencies, run `npm install` and
   commit the lockfile.
 - The Render free plan sleeps when idle. Requests wait up to 60 s; after 4 s the app shows "Waking up the server…"
@@ -55,7 +55,7 @@ These settings are pinned in `vercel.json`, along with an SPA fallback to `index
 ### Post-deploy smoke test
 
 1. Open the backend health URL above; expect `{"status":"ok","model_loaded":true,...}` (up to a minute on a cold start).
-2. Open the Vercel URL. The header pill reads **API Online** (after **Waking server…** on a cold start).
+2. Open https://credit-wise-loan-approval-system-pj.vercel.app. The header pill reads **API Online** (after **Waking server…** on a cold start).
 3. Click the sun/moon theme toggle: the page switches between dark and light, and the choice survives a reload.
 4. Click **Load Low-Risk**, then **Run risk analysis**: the result shows **APPROVED**, about 99.8%, model
    `lr-7045ee59-s42`.

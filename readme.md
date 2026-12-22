@@ -5,6 +5,7 @@ returns an approval decision with its probability, served by a FastAPI backend a
 
 - **Backend:** FastAPI + a scikit-learn pipeline (logistic regression), deployed on **Render**
 - **Frontend:** React + Vite + Tailwind CSS in `frontend/`, deployed on **Vercel**
+- **Live app:** https://credit-wise-loan-approval-system-pj.vercel.app
 - **Live API:** https://credit-wise-loan-approval-system-w8gq.onrender.com ([health](https://credit-wise-loan-approval-system-w8gq.onrender.com/api/v1/health), [docs](https://credit-wise-loan-approval-system-w8gq.onrender.com/docs)); see [Deployment](#deployment)
 - **Exploration:** `CreditWiseLoanApproval.ipynb` (EDA and an early model comparison; not used in production)
 
@@ -132,7 +133,7 @@ Notes:
 
 | | Backend (Render) | Frontend (Vercel) |
 |---|---|---|
-| URL | https://credit-wise-loan-approval-system-w8gq.onrender.com | Your Vercel project URL |
+| URL | https://credit-wise-loan-approval-system-w8gq.onrender.com | https://credit-wise-loan-approval-system-pj.vercel.app |
 | Config file | `render.yaml` (repo root) | `frontend/vercel.json` |
 | Root directory | Repo root | `frontend` |
 | Install / build | `pip install -r requirements.txt` | `npm ci`, then `npm run build` |
@@ -151,7 +152,7 @@ manually with the build, start and health-check values from the table above (run
 | Variable | Value | Notes |
 |---|---|---|
 | `PYTHON_VERSION` | `3.11.9` | Set in `render.yaml`. Render's default Python is newer than the tested pins. |
-| `CREDITWISE_CORS_ORIGINS` | `https://<your-project>.vercel.app` | **Required** for the deployed frontend. Comma- or space-separated list of exact origins. Trailing slashes, paths and quotes are normalized. |
+| `CREDITWISE_CORS_ORIGINS` | `https://credit-wise-loan-approval-system-pj.vercel.app` | **Required** for the deployed frontend. Comma- or space-separated list of exact origins. Trailing slashes, paths and quotes are normalized. |
 | `CREDITWISE_CORS_ORIGIN_REGEX` | `^https://<your-project>-[a-z0-9-]+\.vercel\.app$` | Optional. Allows Vercel preview deployments. |
 | `CREDITWISE_MODEL_PATH` | `artifacts/model.joblib` | Optional; this is the default. |
 
@@ -160,7 +161,7 @@ CORS behavior:
 - If `CREDITWISE_CORS_ORIGINS` is unset, only local dev origins are allowed (`localhost` and `127.0.0.1` on ports
   5173, 3000, 5500 and 8080), so a deployed Vercel site is blocked.
 - Once it is set, it **replaces** those defaults. To also call the Render API from a local frontend, list that origin
-  too, e.g. `https://<your-project>.vercel.app,http://localhost:5173`.
+  too, e.g. `https://credit-wise-loan-approval-system-pj.vercel.app,http://localhost:5173`.
 - The startup log prints the effective list: `CORS allowed origins: [...]`. Check it first when the browser reports a
   CORS error.
 
@@ -210,7 +211,7 @@ The build settings are also pinned in `frontend/vercel.json`, which adds an SPA 
 1. **API:** open https://credit-wise-loan-approval-system-w8gq.onrender.com/api/v1/health. Expect
    `{"status":"ok","model_loaded":true,"model_version":"lr-7045ee59-s42"}`. The first request after idle can take up
    to a minute.
-2. **API Online:** open the Vercel URL. The header pill should turn green and read **API Online**; on a cold start it
+2. **API Online:** open https://credit-wise-loan-approval-system-pj.vercel.app. The header pill should turn green and read **API Online**; on a cold start it
    shows **Waking server…** first. If it reads **API Offline**, see Troubleshooting.
 3. **Theme toggle:** click the sun/moon button in the header. The page switches between dark and light mode, and the
    choice survives a page reload.
