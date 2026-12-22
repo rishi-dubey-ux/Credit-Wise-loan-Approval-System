@@ -221,6 +221,19 @@ The build settings are also pinned in `frontend/vercel.json`, which adds an SPA 
 5. **Optional rejected flow:** click **Load High-Risk**, then **Run risk analysis**. Expect **REJECTED**.
 6. **Console:** browser DevTools should show no CORS or network errors.
 
+#### Last run: 2026-12-22 (all passed)
+
+Headless Chrome against https://credit-wise-loan-approval-system-pj.vercel.app, deployed from commit `2fa45b0`:
+
+| Check | Result |
+|---|---|
+| Header status pill | **API Online** after 2.6 s (backend already awake) |
+| Theme toggle | Dark → light → dark; light background `rgb(245, 247, 252)` applied |
+| Load Low-Risk → Run risk analysis | **APPROVED**, approval probability **99.8%**, model `lr-7045ee59-s42` |
+| API calls | `GET /api/v1/schema` 200, `GET /api/v1/health` 200, `OPTIONS /api/v1/predict` 200, `POST /api/v1/predict` 200 |
+| CORS | Every API response returned `Access-Control-Allow-Origin: https://credit-wise-loan-approval-system-pj.vercel.app` |
+| Console / network | 0 console errors, 0 failed requests |
+
 ### Troubleshooting
 
 | Symptom | Likely cause | Fix |
