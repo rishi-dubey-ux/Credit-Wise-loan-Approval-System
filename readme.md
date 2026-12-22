@@ -9,6 +9,28 @@ returns an approval decision with its probability, served by a FastAPI backend a
 
 ---
 
+## Deployment summary
+
+| | Backend (Render) | Frontend (Vercel) |
+|---|---|---|
+| URL | https://credit-wise-loan-approval-system-w8gq.onrender.com | Your Vercel project URL |
+| Source | Repo root (`render.yaml`) | Root Directory `frontend/` |
+| Build | `pip install -r requirements.txt` | `npm ci` then `npm run build`, output `dist` |
+| Start | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` | Static hosting |
+| Health check | [`/api/v1/health`](https://credit-wise-loan-approval-system-w8gq.onrender.com/api/v1/health) | n/a |
+| Environment | `PYTHON_VERSION=3.11.9`, `CREDITWISE_CORS_ORIGINS=<your Vercel URL>` | `VITE_API_BASE_URL=https://credit-wise-loan-approval-system-w8gq.onrender.com` |
+| API docs | [`/docs`](https://credit-wise-loan-approval-system-w8gq.onrender.com/docs) | n/a |
+
+- `CREDITWISE_CORS_ORIGINS` must contain the exact Vercel origin (for example `https://<project>.vercel.app`),
+  or the browser blocks API calls. Separate several origins with commas.
+- `VITE_API_BASE_URL` is read at build time: redeploy on Vercel after changing it.
+- No secrets are stored in the repo. `.env`, `.env.local` and other `.env.*` files are git-ignored; only
+  `.env.example` files with placeholder values are committed.
+- The backend is on Render's free plan and sleeps when idle. The first request can take up to a minute;
+  the frontend shows "Waking up the server…" while it waits.
+
+---
+
 ## Architecture
 
 ```
