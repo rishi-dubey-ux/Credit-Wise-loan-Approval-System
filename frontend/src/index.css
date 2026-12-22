@@ -48,9 +48,62 @@
 
 :root {
   --grid-line: rgb(79 70 229 / 0.07);
+  /* Hover highlight: crisp shadow + emerald tint (light mode) */
+  --glow-border: rgb(16 185 129 / 0.35);
+  --glow-shadow: 0 0 0 3px rgb(16 185 129 / 0.06), 0 18px 40px -18px rgb(15 23 42 / 0.28);
 }
 .dark {
   --grid-line: rgb(16 185 129 / 0.07);
+  /* Hover highlight: luminous emerald edge (dark mode) */
+  --glow-border: rgb(52 211 153 / 0.55);
+  --glow-shadow: 0 0 0 1px rgb(16 185 129 / 0.12), 0 0 28px -6px rgb(16 185 129 / 0.45), 0 24px 50px -24px rgb(16 185 129 / 0.55);
+}
+
+/*
+ * Hover glow. The border/shadow is pre-rendered on a pseudo-element and only
+ * its opacity animates, so hovering never repaints the shadow per frame.
+ * The host must be positioned (Card/Stat/pill already are).
+ */
+@utility hover-glow {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 1px solid var(--glow-border);
+    box-shadow: var(--glow-shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease-out;
+  }
+  &:hover::after,
+  &:focus-within::after {
+    opacity: 1;
+  }
+}
+
+/*
+ * Light sweep across the primary CTA on hover. Pure transform; skipped
+ * entirely for reduced motion and for disabled buttons.
+ */
+@utility shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 25%, rgb(255 255 255 / 0.5) 50%, transparent 75%);
+    transform: translateX(-120%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(:disabled):hover::before {
+      transform: translateX(120%);
+      transition: transform 900ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  }
 }
 
 html {

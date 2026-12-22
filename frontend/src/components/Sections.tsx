@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { API_BASE_URL } from '../lib/api'
 import { cn } from '../lib/cn'
 import type { SectionDef } from '../lib/form'
-import { buttonStyles } from './styles'
+import { buttonStyles, nudge } from './styles'
 import { Card, IconTile, Skeleton } from './ui'
 
 export function Hero() {
@@ -39,7 +39,7 @@ export function Hero() {
 
 export function PresetBar({ onPreset, onClear, disabled }: { onPreset: (kind: 'low' | 'high') => void; onClear: () => void; disabled: boolean }) {
   return (
-    <Card className="mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+    <Card interactive className="mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
       <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 sm:mr-2">
         <Zap className="size-4 text-emerald-500" /> Quick demo
       </div>
@@ -54,7 +54,7 @@ export function PresetBar({ onPreset, onClear, disabled }: { onPreset: (kind: 'l
             'dark:border-emerald-500/40 dark:text-emerald-300 dark:hover:bg-emerald-500/10 dark:hover:shadow-[0_0_20px_-6px_rgb(16_185_129/0.7)]',
           )}
         >
-          <TrendingUp className="size-4" />
+          <TrendingUp className={cn('size-4', nudge.up)} />
           Load Low-Risk <span className="hidden text-xs font-normal opacity-70 sm:inline">(Approved preset)</span>
         </button>
         <button
@@ -67,12 +67,12 @@ export function PresetBar({ onPreset, onClear, disabled }: { onPreset: (kind: 'l
             'dark:border-rose-500/40 dark:text-rose-300 dark:hover:bg-rose-500/10 dark:hover:shadow-[0_0_20px_-6px_rgb(244_63_94/0.6)]',
           )}
         >
-          <TrendingDown className="size-4" />
+          <TrendingDown className={cn('size-4', nudge.down)} />
           Load High-Risk <span className="hidden text-xs font-normal opacity-70 sm:inline">(Rejected preset)</span>
         </button>
       </div>
       <button type="button" disabled={disabled} onClick={onClear} className={cn(buttonStyles.secondary, 'sm:ml-auto')}>
-        <RotateCcw className="size-4" /> Clear form
+        <RotateCcw className={cn('size-4', nudge.spin)} /> Clear form
       </button>
     </Card>
   )
@@ -81,9 +81,9 @@ export function PresetBar({ onPreset, onClear, disabled }: { onPreset: (kind: 'l
 export function FormSection({ section, index, children, errorCount }: { section: SectionDef; index: number; children: ReactNode; errorCount: number }) {
   const Icon = section.icon
   return (
-    <Card as="section" className="p-5 sm:p-6">
+    <Card as="section" interactive className="group/section p-5 sm:p-6">
       <header className="mb-5 flex items-center gap-3">
-        <IconTile>
+        <IconTile className="transition-transform duration-200 ease-out motion-safe:group-hover/section:scale-110">
           <Icon className="size-[18px]" />
         </IconTile>
         <div className="min-w-0 flex-1">
@@ -170,7 +170,7 @@ export function OfflineState({ message, onRetry }: { message: string; onRetry: (
         </p>
       </div>
       <button type="button" onClick={retry} disabled={busy} className={cn(buttonStyles.primary, 'mt-6')}>
-        {busy ? <LoaderCircle className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
+        {busy ? <LoaderCircle className="size-4 animate-spin" /> : <RefreshCw className={cn('size-4', nudge.spin)} />}
         {busy ? 'Retrying…' : 'Retry connection'}
       </button>
     </Card>

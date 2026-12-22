@@ -14,13 +14,20 @@ interface FieldProps {
 }
 
 const controlBase =
-  'w-full rounded-xl border bg-white/90 text-sm text-slate-900 shadow-sm transition-all duration-200 placeholder:text-slate-400 ' +
+  'w-full rounded-xl border bg-white/90 text-sm text-slate-900 shadow-sm transition-[border-color,box-shadow,background-color] duration-200 ease-out placeholder:text-slate-400 ' +
   'focus:outline-none focus:ring-4 dark:bg-navy-950/60 dark:text-slate-100 dark:placeholder:text-slate-500'
 
 const controlState = (error: boolean) =>
   error
     ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15 dark:border-rose-500/60'
-    : 'border-slate-200 hover:border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/15 dark:border-slate-700/80 dark:hover:border-emerald-500/40 dark:focus:border-emerald-400 dark:focus:ring-emerald-400/15 dark:focus:shadow-[0_0_20px_-6px_rgb(16_185_129/0.6)]'
+    : 'border-slate-200 hover:border-emerald-300 hover:shadow-[0_0_0_3px_rgb(16_185_129/0.07)] focus:border-emerald-500 focus:ring-emerald-500/15 ' +
+      'dark:border-slate-700/80 dark:hover:border-emerald-500/45 dark:hover:shadow-[0_0_16px_-6px_rgb(16_185_129/0.55)] ' +
+      'dark:focus:border-emerald-400 dark:focus:ring-emerald-400/15 dark:focus:shadow-[0_0_22px_-6px_rgb(16_185_129/0.7)]'
+
+const fieldIcon =
+  'pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400 transition-colors duration-200 ' +
+  'group-hover/field:text-emerald-500 group-focus-within/field:text-emerald-600 dark:text-emerald-400/60 ' +
+  'dark:group-hover/field:text-emerald-300 dark:group-focus-within/field:text-emerald-300'
 
 function Label({ id, meta }: { id: string; meta: FieldMeta }) {
   return (
@@ -64,8 +71,8 @@ export function NumberField({ schema, name, value, error, notice, onChange, onBl
   return (
     <div>
       <Label id={id} meta={meta} />
-      <div className="relative">
-        <Icon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400 dark:text-emerald-400/60" />
+      <div className="group/field relative">
+        <Icon className={fieldIcon} />
         <input
           id={id}
           name={name}
@@ -102,8 +109,10 @@ export function EnumField({ schema, name, value, error, onChange, onBlur }: Fiel
         <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{meta.label}</legend>
         <div
           className={cn(
-            'grid gap-1 rounded-xl border p-1 transition-colors',
-            error ? 'border-rose-400 dark:border-rose-500/60' : 'border-slate-200 dark:border-slate-700/80',
+            'grid gap-1 rounded-xl border p-1 transition-[border-color,box-shadow] duration-200 ease-out',
+            error
+              ? 'border-rose-400 dark:border-rose-500/60'
+              : 'border-slate-200 hover:border-emerald-300 dark:border-slate-700/80 dark:hover:border-emerald-500/45 dark:hover:shadow-[0_0_16px_-6px_rgb(16_185_129/0.55)]',
             'bg-slate-100/70 dark:bg-navy-950/60',
           )}
           style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
@@ -118,7 +127,7 @@ export function EnumField({ schema, name, value, error, onChange, onBlur }: Fiel
                   'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-500',
                   checked
                     ? 'bg-white text-emerald-700 shadow-sm ring-1 ring-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:shadow-[0_0_16px_-4px_rgb(16_185_129/0.6)] dark:ring-emerald-400/40'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200',
+                    : 'text-slate-600 hover:bg-white/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-emerald-500/[0.07] dark:hover:text-slate-100',
                 )}
               >
                 <input
@@ -144,8 +153,8 @@ export function EnumField({ schema, name, value, error, onChange, onBlur }: Fiel
   return (
     <div>
       <Label id={id} meta={meta} />
-      <div className="relative">
-        <Icon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400 dark:text-emerald-400/60" />
+      <div className="group/field relative">
+        <Icon className={fieldIcon} />
         <select
           id={id}
           name={name}

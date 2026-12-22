@@ -9,7 +9,7 @@ import { fieldMeta, formatNumber } from '../lib/form'
 import {
   APPROVED_NEXT_STEPS, REJECTED_ADVICE, computeMetrics, formatPercent, riskIndicators, strengths,
 } from '../lib/insights'
-import { buttonStyles } from './styles'
+import { buttonStyles, liftable, nudge } from './styles'
 import { Card } from './ui'
 
 export type Phase =
@@ -125,7 +125,7 @@ function ErrorView({ message, offline, onRetry }: { message: string; offline: bo
       <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{offline ? 'Backend unreachable' : 'Analysis failed'}</h2>
       <p className="mt-2 max-w-xs text-sm text-slate-500 dark:text-slate-400">{message}</p>
       <button type="button" onClick={onRetry} className={cn(buttonStyles.secondary, 'mt-6')}>
-        <RefreshCw className="size-4" /> Try again
+        <RefreshCw className={cn('size-4', nudge.spin)} /> Try again
       </button>
     </div>
   )
@@ -186,7 +186,7 @@ function Gauge({ value, approved }: { value: number; approved: boolean }) {
 // ---------------------------------------------------------------- result
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-slate-200/80 bg-white/70 p-3 dark:border-slate-700/60 dark:bg-navy-950/50">
+    <div className={cn('relative cursor-default rounded-xl border border-slate-200/80 bg-white/70 p-3 dark:border-slate-700/60 dark:bg-navy-950/50', liftable)}>
       <div className="text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">{label}</div>
       <div className="mt-1 truncate font-mono text-base font-semibold tabular-nums text-slate-900 dark:text-white" title={value}>
         {value}
@@ -210,11 +210,11 @@ function Block({ title, icon, children }: { title: string; icon: ReactNode; chil
 
 function CertificateBadge() {
   return (
-    <div className="relative mx-auto mb-5 grid size-28 place-items-center">
-      <span className="absolute inset-0 rounded-full bg-emerald-400/20 blur-xl dark:bg-emerald-400/25" />
-      <span className="absolute inset-2 rounded-full border border-emerald-400/40 motion-safe:animate-ping [animation-duration:2.6s]" />
+    <div className="group/badge relative mx-auto mb-5 grid size-28 cursor-default place-items-center">
+      <span className="absolute inset-0 rounded-full bg-emerald-400/20 opacity-70 blur-xl transition-[opacity,transform,translate,scale,rotate] duration-300 ease-out group-hover/badge:opacity-100 motion-safe:group-hover/badge:scale-125 dark:bg-emerald-400/25" />
+      <span className="absolute inset-2 rounded-full border border-emerald-400/40 motion-safe:animate-ping [animation-duration:2.6s] group-hover/badge:[animation-duration:1.3s]" />
       <div className="relative motion-safe:animate-float">
-        <div className="relative grid h-20 w-16 place-items-center rounded-lg border-2 border-emerald-500 bg-white shadow-[0_0_30px_-4px_rgb(16_185_129/0.7)] dark:border-emerald-400 dark:bg-navy-900">
+        <div className="relative grid h-20 w-16 place-items-center rounded-lg border-2 border-emerald-500 bg-white shadow-[0_0_30px_-4px_rgb(16_185_129/0.7)] transition-transform duration-300 ease-out motion-safe:group-hover/badge:scale-105 dark:border-emerald-400 dark:bg-navy-900">
           <FileCheck className="size-8 text-emerald-600 dark:text-emerald-400" strokeWidth={1.8} />
           <span className="absolute -bottom-3 -right-3 grid size-8 place-items-center rounded-full bg-gradient-to-br from-emerald-400 to-green-600 text-white ring-4 ring-white dark:text-navy-950 dark:ring-navy-900">
             <CircleCheck className="size-5" strokeWidth={2.5} />
@@ -227,9 +227,10 @@ function CertificateBadge() {
 
 function RejectBadge() {
   return (
-    <div className="relative mx-auto mb-5 grid size-28 place-items-center">
-      <span className="absolute inset-0 rounded-full bg-rose-400/20 blur-xl" />
-      <div className="relative grid size-20 place-items-center rounded-2xl border-2 border-rose-400 bg-white shadow-[0_0_30px_-6px_rgb(244_63_94/0.6)] dark:border-rose-400/80 dark:bg-navy-900">
+    <div className="group/badge relative mx-auto mb-5 grid size-28 cursor-default place-items-center">
+      <span className="absolute inset-0 rounded-full bg-rose-400/20 opacity-70 blur-xl transition-[opacity,transform,translate,scale,rotate] duration-300 ease-out group-hover/badge:opacity-100 motion-safe:group-hover/badge:scale-125" />
+      <span className="absolute inset-4 rounded-2xl border border-rose-400/50 opacity-0 transition-opacity duration-300 group-hover/badge:opacity-100 motion-safe:group-hover/badge:animate-ping" />
+      <div className="relative grid size-20 place-items-center rounded-2xl border-2 border-rose-400 bg-white shadow-[0_0_30px_-6px_rgb(244_63_94/0.6)] transition-transform duration-300 ease-out motion-safe:group-hover/badge:scale-105 dark:border-rose-400/80 dark:bg-navy-900">
         <ShieldAlert className="size-9 text-rose-500 dark:text-rose-400" strokeWidth={1.8} />
       </div>
     </div>
@@ -375,10 +376,10 @@ function Result({ prediction, payload, stale, onReset, onEdit }: { prediction: P
 
       <div className="flex gap-2 border-t border-slate-200/80 px-6 py-5 dark:border-slate-800">
         <button type="button" onClick={onEdit} className={cn(buttonStyles.secondary, 'flex-1 whitespace-nowrap px-3 text-sm')}>
-          <PencilLine className="size-4 shrink-0" /> Edit
+          <PencilLine className={cn('size-4 shrink-0', nudge.pop)} /> Edit
         </button>
         <button type="button" onClick={onReset} className={cn(buttonStyles.secondary, 'flex-1 whitespace-nowrap px-3 text-sm')}>
-          <RotateCcw className="size-4 shrink-0" /> New application
+          <RotateCcw className={cn('size-4 shrink-0', nudge.spin)} /> New application
         </button>
       </div>
     </div>

@@ -42,10 +42,17 @@ function StatusPill({ health }: { health: HealthState }) {
     <span
       role="status"
       title={title}
-      className={cn('inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide transition-colors', s.pill)}
+      className={cn(
+        'group relative inline-flex cursor-default items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide',
+        'transition-[transform,translate,scale,rotate,background-color,border-color,color] duration-200 ease-out motion-safe:hover:scale-[1.04]',
+        health.status === 'online' && 'hover-glow',
+        s.pill,
+      )}
     >
       <span className="relative flex size-2">
-        {s.ping && <span className={cn('absolute inline-flex h-full w-full animate-ping rounded-full opacity-70', s.dot)} />}
+        {s.ping && (
+          <span className={cn('absolute inline-flex h-full w-full rounded-full opacity-70 motion-safe:animate-ping group-hover:[animation-duration:0.8s]', s.dot)} />
+        )}
         <span className={cn('relative inline-flex size-2 rounded-full', s.dot)} />
       </span>
       {s.label}
@@ -62,14 +69,19 @@ function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }
       aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={dark ? 'Light mode' : 'Dark mode'}
       className={cn(
-        'relative grid size-10 place-items-center overflow-hidden rounded-xl border transition-all duration-300',
-        'border-slate-200 bg-white text-slate-600 hover:text-indigo-600 hover:shadow-md',
-        'dark:border-emerald-500/25 dark:bg-slate-900/70 dark:text-emerald-300 dark:hover:shadow-[0_0_18px_-4px_rgb(16_185_129/0.7)]',
+        'group relative grid size-10 place-items-center overflow-hidden rounded-xl border',
+        'transition-[transform,translate,scale,rotate,color,border-color,box-shadow] duration-200 ease-out',
+        'motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:scale-95',
+        'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-600 hover:shadow-[0_6px_16px_-6px_rgb(15_23_42/0.25),0_0_0_3px_rgb(16_185_129/0.08)]',
+        'dark:border-emerald-500/25 dark:bg-slate-900/70 dark:text-emerald-300 dark:hover:border-emerald-400/50 dark:hover:shadow-[0_0_20px_-4px_rgb(16_185_129/0.75)]',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
       )}
     >
-      <Sun className={cn('absolute size-5 transition-all duration-500', dark ? 'rotate-90 scale-0 opacity-0' : 'rotate-0 scale-100 opacity-100')} />
-      <Moon className={cn('absolute size-5 transition-all duration-500', dark ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-0 opacity-0')} />
+      {/* Outer span turns on hover; inner icons keep their own swap animation. */}
+      <span className="relative grid size-5 place-items-center transition-transform duration-500 ease-out motion-safe:group-hover:rotate-[24deg]">
+        <Sun className={cn('absolute size-5 transition-[transform,translate,scale,rotate,opacity] duration-500', dark ? 'rotate-90 scale-0 opacity-0' : 'rotate-0 scale-100 opacity-100')} />
+        <Moon className={cn('absolute size-5 transition-[transform,translate,scale,rotate,opacity] duration-500', dark ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-0 opacity-0')} />
+      </span>
     </button>
   )
 }

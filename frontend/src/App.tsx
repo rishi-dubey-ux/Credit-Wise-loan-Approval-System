@@ -5,7 +5,7 @@ import { Field } from './components/FormFields'
 import { Header, type HealthState } from './components/Header'
 import { ResultPanel, type Phase } from './components/ResultPanel'
 import { FormSection, Hero, LoadingState, OfflineState, PresetBar } from './components/Sections'
-import { buttonStyles } from './components/styles'
+import { buttonStyles, nudge } from './components/styles'
 import { Card } from './components/ui'
 import { ApiError, fetchHealth, fetchSchema, predict, type Schema } from './lib/api'
 import { cn } from './lib/cn'
@@ -234,7 +234,7 @@ export default function App() {
                   </FormSection>
                 ))}
 
-                <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+                <Card interactive className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
                   <div className="flex-1 text-sm">
                     {formMessage ? (
                       <p role="alert" className="flex items-start gap-2 font-medium text-rose-600 dark:text-rose-400">
@@ -247,7 +247,7 @@ export default function App() {
                     )}
                   </div>
                   <button type="submit" disabled={analyzing} className={cn(buttonStyles.primary, 'sm:min-w-52')}>
-                    {analyzing ? <LoaderCircle className="size-5 animate-spin" /> : <Zap className="size-5" />}
+                    {analyzing ? <LoaderCircle className="size-5 animate-spin" /> : <Zap className={cn('size-5', nudge.pop)} />}
                     {analyzing ? 'Analysing…' : 'Run risk analysis'}
                   </button>
                 </Card>
