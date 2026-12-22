@@ -2,16 +2,21 @@
 
 Run:  uvicorn app.main:app --reload
 Env:
-  CREDITWISE_MODEL_PATH    path to model.joblib  (default: artifacts/model.joblib)
-  CREDITWISE_CORS_ORIGINS  comma-separated allowed origins (default: common local dev origins)
+  CREDITWISE_MODEL_PATH         path to model.joblib  (default: artifacts/model.joblib)
+  CREDITWISE_CORS_ORIGINS       allowed origins, comma/space separated, e.g.
+                                "https://creditwise.vercel.app,https://www.example.com"
+                                (default: common local dev origins)
+  CREDITWISE_CORS_ORIGIN_REGEX  optional regex for extra origins, e.g. Vercel preview URLs
 """
 from __future__ import annotations
 
 import logging
 import os
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import joblib
 import pandas as pd
@@ -77,10 +82,42 @@ app = FastAPI(
                500: {"model": ErrorResponse, "description": "Internal error"}},
 )
 
-_origins = os.environ.get("CREDITWISE_CORS_ORIGINS")
+def parse_cors_origins(raw: str | None) -> list[str]:
+    """Parse CREDITWISE_CORS_ORIGINS into exact browser Origin values.
+
+    Accepts entries separated by commas and/or whitespace, and normalises each one to
+    ``scheme://host[:port]`` (browsers send Origin without a trailing slash or path), so
+    pasting ``https://app.vercel.app/`` still matches. ``*`` allows any origin.
+    Unset or blank falls back to the local dev origins.
+    """
+    if not raw or not raw.strip():
+        return list(DEFAULT_CORS_ORIGINS)
+    origins: list[str] = []
+    for entry in re.split(r"[,\s]+", raw.strip()):
+        entry = entry.strip().strip("'\"")
+        if not entry:
+            continue
+        if entry == "*":
+            return ["*"]
+        parts = urlsplit(entry)
+        if parts.scheme not in ("http", "https") or not parts.netloc:
+            logger.warning("ignoring invalid CORS origin %r (expected e.g. https://app.example.com)", entry)
+            continue
+        origin = f"{parts.scheme.lower()}://{parts.netloc.lower()}"
+        if origin not in origins:
+            origins.append(origin)
+    return origins or list(DEFAULT_CORS_ORIGINS)
+
+
+CORS_ORIGINS = parse_cors_origins(os.environ.get("CREDITWISE_CORS_ORIGINS"))
+# Optional, e.g. ^https://creditwise-[a-z0-9-]+\.vercel\.app$ to allow Vercel preview deployments.
+CORS_ORIGIN_REGEX = (os.environ.get("CREDITWISE_CORS_ORIGIN_REGEX") or "").strip() or None
+logger.info("CORS allowed origins: %s; regex: %s", CORS_ORIGINS, CORS_ORIGIN_REGEX)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in _origins.split(",") if o.strip()] if _origins else DEFAULT_CORS_ORIGINS,
+    allow_origins=CORS_ORIGINS,
+    allow_origin_regex=CORS_ORIGIN_REGEX,
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type"],
