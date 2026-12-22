@@ -30,7 +30,10 @@ from app.features import CATEGORICAL_FEATURES, FEATURE_COLUMNS, NUMERIC_FEATURES
 from app.schemas import (ErrorResponse, HealthResponse, LoanApplication, PredictionResponse,
                          PredictionWarning)
 
-logger = logging.getLogger("creditwise")
+# A child of uvicorn's logger, so INFO lines (loaded model, effective CORS origins) reach the
+# server/Render logs through uvicorn's handler; a bare "creditwise" logger has no handler and
+# Python would drop everything below WARNING.
+logger = logging.getLogger("uvicorn.error").getChild("creditwise")
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MODEL_PATH = ROOT / "artifacts" / "model.joblib"

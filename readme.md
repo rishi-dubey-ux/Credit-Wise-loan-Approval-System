@@ -5,29 +5,8 @@ returns an approval decision with its probability, served by a FastAPI backend a
 
 - **Backend:** FastAPI + a scikit-learn pipeline (logistic regression), deployed on **Render**
 - **Frontend:** React + Vite + Tailwind CSS in `frontend/`, deployed on **Vercel**
+- **Live API:** https://credit-wise-loan-approval-system-w8gq.onrender.com ([health](https://credit-wise-loan-approval-system-w8gq.onrender.com/api/v1/health), [docs](https://credit-wise-loan-approval-system-w8gq.onrender.com/docs)); see [Deployment](#deployment)
 - **Exploration:** `CreditWiseLoanApproval.ipynb` (EDA and an early model comparison; not used in production)
-
----
-
-## Deployment summary
-
-| | Backend (Render) | Frontend (Vercel) |
-|---|---|---|
-| URL | https://credit-wise-loan-approval-system-w8gq.onrender.com | Your Vercel project URL |
-| Source | Repo root (`render.yaml`) | Root Directory `frontend/` |
-| Build | `pip install -r requirements.txt` | `npm ci` then `npm run build`, output `dist` |
-| Start | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` | Static hosting |
-| Health check | [`/api/v1/health`](https://credit-wise-loan-approval-system-w8gq.onrender.com/api/v1/health) | n/a |
-| Environment | `PYTHON_VERSION=3.11.9`, `CREDITWISE_CORS_ORIGINS=<your Vercel URL>` | `VITE_API_BASE_URL=https://credit-wise-loan-approval-system-w8gq.onrender.com` |
-| API docs | [`/docs`](https://credit-wise-loan-approval-system-w8gq.onrender.com/docs) | n/a |
-
-- `CREDITWISE_CORS_ORIGINS` must contain the exact Vercel origin (for example `https://<project>.vercel.app`),
-  or the browser blocks API calls. Separate several origins with commas.
-- `VITE_API_BASE_URL` is read at build time: redeploy on Vercel after changing it.
-- No secrets are stored in the repo. `.env`, `.env.local` and other `.env.*` files are git-ignored; only
-  `.env.example` files with placeholder values are committed.
-- The backend is on Render's free plan and sleeps when idle. The first request can take up to a minute;
-  the frontend shows "Waking up the server…" while it waits.
 
 ---
 
@@ -149,40 +128,53 @@ Notes:
 
 ---
 
-## Deploy the backend (Render)
+## Deployment
 
-`render.yaml` defines the service. In Render: **New → Blueprint**, select this repo, and Render reads it. Or create a
-**Web Service** manually with:
+| | Backend (Render) | Frontend (Vercel) |
+|---|---|---|
+| URL | https://credit-wise-loan-approval-system-w8gq.onrender.com | Your Vercel project URL |
+| Config file | `render.yaml` (repo root) | `frontend/vercel.json` |
+| Root directory | Repo root | `frontend` |
+| Install / build | `pip install -r requirements.txt` | `npm ci`, then `npm run build` |
+| Start / output | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` | Static files in `dist` |
+| Health check | [`/api/v1/health`](https://credit-wise-loan-approval-system-w8gq.onrender.com/api/v1/health) | n/a |
+| Environment | `PYTHON_VERSION=3.11.9`, `CREDITWISE_CORS_ORIGINS` | `VITE_API_BASE_URL` |
 
-| Setting | Value |
-|---|---|
-| Runtime | Python |
-| Build Command | `pip install -r requirements.txt` |
-| Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
-| Health Check Path | `/api/v1/health` |
+No secrets are stored in the repo. `.env`, `.env.local` and other `.env.*` files are git-ignored; only `.env.example`
+files with placeholder values are committed. Set real values in the Render and Vercel dashboards.
 
-Environment variables:
+### Backend (Render)
+
+In Render choose **New → Blueprint** and select this repo; it reads `render.yaml`. Or create a **Web Service**
+manually with the build, start and health-check values from the table above (runtime: Python).
 
 | Variable | Value | Notes |
 |---|---|---|
 | `PYTHON_VERSION` | `3.11.9` | Set in `render.yaml`. Render's default Python is newer than the tested pins. |
-| `CREDITWISE_CORS_ORIGINS` | `https://<your-app>.vercel.app` | Required. Comma- or space-separated list of allowed frontend origins. Trailing slashes, paths and quotes are normalized, so `https://app.vercel.app/` works. Unset means local dev origins only. |
-| `CREDITWISE_CORS_ORIGIN_REGEX` | `^https://<your-app>-[a-z0-9-]+\.vercel\.app$` | Optional. Allows Vercel preview deployments. |
+| `CREDITWISE_CORS_ORIGINS` | `https://<your-project>.vercel.app` | **Required** for the deployed frontend. Comma- or space-separated list of exact origins. Trailing slashes, paths and quotes are normalized. |
+| `CREDITWISE_CORS_ORIGIN_REGEX` | `^https://<your-project>-[a-z0-9-]+\.vercel\.app$` | Optional. Allows Vercel preview deployments. |
 | `CREDITWISE_MODEL_PATH` | `artifacts/model.joblib` | Optional; this is the default. |
 
-Behavior on Render:
+CORS behavior:
 
+- If `CREDITWISE_CORS_ORIGINS` is unset, only local dev origins are allowed (`localhost` and `127.0.0.1` on ports
+  5173, 3000, 5500 and 8080), so a deployed Vercel site is blocked.
+- Once it is set, it **replaces** those defaults. To also call the Render API from a local frontend, list that origin
+  too, e.g. `https://<your-project>.vercel.app,http://localhost:5173`.
+- The startup log prints the effective list: `CORS allowed origins: [...]`. Check it first when the browser reports a
+  CORS error.
+
+Other behavior:
+
+- The model is loaded from the committed `artifacts/model.joblib`; Render never needs the training data.
+- `/api/v1/health` returns `200 {"status":"ok","model_loaded":true,...}`, or `503` if the model failed to load, so a
+  broken model fails the deploy's health check instead of serving errors.
 - Pushes to `main` redeploy the backend, except commits that only touch `frontend/`, Markdown files or the notebook
   (`buildFilter` in `render.yaml`).
-- `/api/v1/health` returns `200 {"status":"ok","model_loaded":true,...}` when the model is loaded, and `503` if it
-  failed to load. A failed load therefore fails the deploy's health check instead of serving errors.
-- On startup the logs show the effective CORS origins (`CORS allowed origins: [...]`). Check this line first if the
-  browser reports CORS errors.
-- The free plan sleeps after a period of inactivity; the first request afterwards can take up to about a minute.
+- **Free-tier cold start:** the free plan sleeps after a period of inactivity, and the first request afterwards can
+  take up to about a minute. The frontend allows for this (see below).
 
----
-
-## Deploy the frontend (Vercel)
+### Frontend (Vercel)
 
 Import the repo in Vercel with:
 
@@ -193,43 +185,51 @@ Import the repo in Vercel with:
 | Install Command | `npm ci` |
 | Build Command | `npm run build` |
 | Output Directory | `dist` |
+| Environment variable | `VITE_API_BASE_URL=https://credit-wise-loan-approval-system-w8gq.onrender.com` |
 
-These build settings are also pinned in `frontend/vercel.json`.
+The build settings are also pinned in `frontend/vercel.json`, which adds an SPA fallback to `index.html`.
 
-Environment variable:
+- `VITE_API_BASE_URL` is **baked in at build time**. After changing it, redeploy, or the site keeps calling the old URL
+  (or `http://127.0.0.1:8000` if it was never set). It ends up in the public JavaScript bundle, so it must only ever
+  hold a public URL.
+- `npm ci` requires `frontend/package-lock.json` to match `package.json`. After changing dependencies, run
+  `npm install` and commit the updated lockfile.
+- Cold-start handling: API requests time out after **60 seconds**. If a request takes more than **4 seconds**, the app
+  shows **"Waking up the server…"** and the header pill reads **"Waking server…"**. The pill re-checks
+  `/api/v1/health` every 30 seconds.
 
-| Variable | Value |
-|---|---|
-| `VITE_API_BASE_URL` | `https://<your-service>.onrender.com` |
+### First deployment order
 
-`VITE_API_BASE_URL` is **baked in at build time**. After changing it in Vercel, trigger a redeploy, or the site keeps
-calling the old URL (or `http://127.0.0.1:8000` if it was never set).
-
-Cold-start handling built into the frontend:
-
-- API requests time out after **60 seconds**, long enough for a Render free-tier wake-up.
-- If a request takes more than **4 seconds**, the app shows a **"Waking up the server…"** notice (initial load,
-  retry, and analysis), and the header status pill reads **"Waking server…"** instead of "Connecting…".
-- The status pill re-checks `/api/v1/health` every 30 seconds.
-
----
-
-## First deployment order
-
-1. Deploy the backend on Render. Copy its URL, e.g. `https://creditwise-api.onrender.com`.
-2. Deploy the frontend on Vercel with `VITE_API_BASE_URL` set to that URL. Copy the Vercel URL.
+1. Deploy the backend on Render and copy its URL.
+2. Deploy the frontend on Vercel with `VITE_API_BASE_URL` set to that URL, and copy the Vercel URL.
 3. In Render, set `CREDITWISE_CORS_ORIGINS` to the Vercel URL and save; Render redeploys the service.
-4. Open the Vercel URL. The header should show **API Online**.
+4. Run the smoke test below.
 
-## Troubleshooting
+### Post-deploy smoke test
+
+1. **API:** open https://credit-wise-loan-approval-system-w8gq.onrender.com/api/v1/health. Expect
+   `{"status":"ok","model_loaded":true,"model_version":"lr-7045ee59-s42"}`. The first request after idle can take up
+   to a minute.
+2. **API Online:** open the Vercel URL. The header pill should turn green and read **API Online**; on a cold start it
+   shows **Waking server…** first. If it reads **API Offline**, see Troubleshooting.
+3. **Theme toggle:** click the sun/moon button in the header. The page switches between dark and light mode, and the
+   choice survives a page reload.
+4. **Approved flow:** click **Load Low-Risk** (Approved preset), then **Run risk analysis**. After the analysis steps,
+   the result panel shows **APPROVED** with an approval probability of about 99.8% and model version
+   `lr-7045ee59-s42`.
+5. **Optional rejected flow:** click **Load High-Risk**, then **Run risk analysis**. Expect **REJECTED**.
+6. **Console:** browser DevTools should show no CORS or network errors.
+
+### Troubleshooting
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Browser console: CORS error | Vercel origin missing from `CREDITWISE_CORS_ORIGINS` | Add it in Render; check the `CORS allowed origins` startup log line |
-| Frontend calls `127.0.0.1:8000` in production | `VITE_API_BASE_URL` unset at build time | Set it in Vercel and redeploy |
-| Header shows "Model Unavailable"; health returns 503 | `model.joblib` missing, scikit-learn version mismatch, or feature list changed | Retrain locally, commit `artifacts/model.joblib`, push |
-| First load shows "Waking up the server…" | Render free instance was asleep | Expected; wait up to a minute |
-| Render deploy fails its health check | Model failed to load (see above) or wrong Health Check Path | Health Check Path must be `/api/v1/health` |
+| Browser console: CORS error; header shows **API Offline** | Vercel origin missing from `CREDITWISE_CORS_ORIGINS` | Add the exact Vercel URL in Render; check the `CORS allowed origins` startup log line |
+| Deployed site calls `127.0.0.1:8000` | `VITE_API_BASE_URL` unset at build time | Set it in Vercel and redeploy |
+| Vercel build: `npm ci` fails with "package.json and package-lock.json ... are in sync" | Lockfile out of date | Run `npm install` in `frontend/`, commit `package-lock.json` |
+| Header shows **Model Unavailable**; health returns 503 | `model.joblib` missing, scikit-learn version mismatch, or feature list changed | Retrain locally, commit `artifacts/model.joblib`, push |
+| First load shows **Waking up the server…** | Render free instance was asleep | Expected; wait up to a minute |
+| Render deploy fails its health check | Model failed to load, or wrong Health Check Path | Health Check Path must be `/api/v1/health` |
 
 ---
 

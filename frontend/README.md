@@ -2,13 +2,12 @@
 
 React 19 + Vite + TypeScript + Tailwind CSS 4 + Lucide. Single page that talks to the FastAPI backend in the repository root.
 
-## Run
+## Run locally
 
-Backend (terminal 1, repository root):
+Backend (terminal 1, repository root; the trained model is committed in `artifacts/model.joblib`):
 
 ```
 pip install -r requirements.txt
-python train.py                      # once per checkout; needs the CSV (CREDITWISE_DATA_PATH or data/train.csv)
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -20,9 +19,47 @@ npm install
 npm run dev                          # http://localhost:5173
 ```
 
-The API URL defaults to `http://127.0.0.1:8000`. To change it, copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL`.
-If you serve the frontend from an origin other than localhost/127.0.0.1 on ports 5173, 3000, 5500 or 8080, add it to the backend's
-`CREDITWISE_CORS_ORIGINS`.
+The API URL defaults to `http://127.0.0.1:8000`, so no env file is needed for local dev. To point at another backend,
+create `frontend/.env.local` (git-ignored) with `VITE_API_BASE_URL=<url>`. `.env.example` documents the variable with a
+placeholder value; Vite does not read it.
+
+If you serve the frontend from an origin other than `localhost`/`127.0.0.1` on ports 5173, 3000, 5500 or 8080, add
+that origin to the backend's `CREDITWISE_CORS_ORIGINS`.
+
+## Deployment (Vercel)
+
+The backend runs on Render at https://credit-wise-loan-approval-system-w8gq.onrender.com
+(health: [`/api/v1/health`](https://credit-wise-loan-approval-system-w8gq.onrender.com/api/v1/health)). Full details,
+including the Render side, are in the [root README](../readme.md#deployment).
+
+| Vercel setting | Value |
+|---|---|
+| Root Directory | `frontend` |
+| Framework Preset | Vite |
+| Install Command | `npm ci` |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Environment variable | `VITE_API_BASE_URL=https://credit-wise-loan-approval-system-w8gq.onrender.com` |
+
+These settings are pinned in `vercel.json`, along with an SPA fallback to `index.html`.
+
+- `VITE_API_BASE_URL` is baked in at build time and is public (it ends up in the JavaScript bundle). Redeploy after
+  changing it. Never put secrets in `VITE_*` variables.
+- The backend only accepts browser requests from origins listed in its `CREDITWISE_CORS_ORIGINS` (Render dashboard).
+  Set it to your exact Vercel URL, e.g. `https://<your-project>.vercel.app`.
+- `npm ci` needs `package-lock.json` in sync with `package.json`: after changing dependencies, run `npm install` and
+  commit the lockfile.
+- The Render free plan sleeps when idle. Requests wait up to 60 s; after 4 s the app shows "Waking up the server…"
+  and the header pill reads "Waking server…".
+
+### Post-deploy smoke test
+
+1. Open the backend health URL above; expect `{"status":"ok","model_loaded":true,...}` (up to a minute on a cold start).
+2. Open the Vercel URL. The header pill reads **API Online** (after **Waking server…** on a cold start).
+3. Click the sun/moon theme toggle: the page switches between dark and light, and the choice survives a reload.
+4. Click **Load Low-Risk**, then **Run risk analysis**: the result shows **APPROVED**, about 99.8%, model
+   `lr-7045ee59-s42`.
+5. Optionally **Load High-Risk** → **Run risk analysis**: expect **REJECTED**. DevTools should show no CORS errors.
 
 ## Scripts
 
